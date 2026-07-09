@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kid Hero - Humanização Hospitalar Gamificada</title>
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --secondary: #10b981;
+            --dark-bg: #0f172a;
+            --card-bg: #1e293b;
+            --light-text: #f8fafc;
+            --border: #334155;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--light-text);
+            line-height: 1.6;
+        }
+
+        header {
+            background: var(--card-bg);
+            padding: 1.5rem 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.2);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .header-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo span {
+            color: var(--secondary);
+        }
+
+        .hero {
+            max-width: 800px;
+            margin: 4rem auto 3rem auto;
+            text-align: center;
+            padding: 0 1.5rem;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--light-text);
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.025em;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+        }
+
+        .badge {
+            background-color: #1e3a8a;
+            color: #93c5fd;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 1rem;
+        }
+
+        .main-container {
+            max-width: 1100px;
+            margin: 0 auto 5rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 5rem;
+        }
+
+        .feature-card {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            border: 1px solid var(--border);
+        }
+
+        .feature-card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.75rem;
+            color: var(--light-text);
+        }
+
+        .feature-card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .booking-section {
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.3);
+            border: 1px solid var(--border);
+            padding: 2.5rem;
+            position: relative;
+        }
+
+        .booking-section h2 {
+            font-size: 1.75rem;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .booking-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 3rem;
+        }
+
+        @media (max-width: 768px) {
+            .booking-grid {
+                grid-template-columns: 1fr;
+            }
+            .hero h1 { font-size: 2rem; }
+        }
+
+        /* Calendário Customizado */
+        .calendar-container {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            background: #111827;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .calendar-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.5rem;
+            text-align: center;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.5rem;
+        }
+
+        .calendar-cell {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+            color: #cbd5e1;
+        }
+
+        .calendar-cell:hover:not(.empty) {
+            background-color: #1e3a8a;
+            color: #93c5fd;
+        }
+
+        .calendar-cell.selected {
+            background-color: var(--primary) !important;
+            color: white !important;
+            font-weight: 600;
+        }
+
+        .calendar-cell.empty {
+            cursor: default;
+        }
+
+        /* Formulário de Agendamento */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--light-text);
+        }
+
+        input[type="text"], input[type="time"] {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            background-color: #111827;
+            color: white;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            background-color: #111827;
+        }
+
+        /* Planos Checkboxes estilo Card */
+        .plans-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-top: 0.5rem;
+        }
+
+        .plan-option {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #111827;
+        }
+
+        .plan-option:hover {
+            border-color: var(--text-muted);
+        }
+
+        .plan-option input[type="radio"] {
+            width: 1.2rem;
+            height: 1.2rem;
+            accent-color: var(--primary);
+        }
+
+        .plan-details {
+            flex-grow: 1;
+        }
+
+        .plan-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .plan-name span {
+            font-size: 0.85rem;
+            color: var(--secondary);
+        }
+
+        .plan-desc {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 0.1rem;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 1rem;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-top: 1rem;
+        }
+
+        .btn-submit:hover {
+            background-color: var(--primary-hover);
+        }
+
+        /* Aba / Alerta de Sucesso Integrado */
+        .success-overlay {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(15, 23, 42, 0.95);
+            border-radius: 16px;
+            z-index: 10;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 2rem;
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .success-box {
+            background: var(--card-bg);
+            border: 1px solid var(--secondary);
+            padding: 3rem 2rem;
+            border-radius: 12px;
+            max-width: 450px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .success-icon {
+            font-size: 4rem;
+            color: var(--secondary);
+            margin-bottom: 1rem;
+        }
+
+        .success-box h3 {
+            font-size: 1.5rem;
+            color: var(--light-text);
+            margin-bottom: 0.75rem;
+        }
+
+        .success-box p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn-close {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--light-text);
+            padding: 0.6rem 1.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-close:hover {
+            background: #334155;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            border-top: 1px solid var(--border);
+            background: var(--card-bg);
+            margin-top: 4rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-container">
+            <div class="logo">🦸‍♂️ Kid<span>Hero</span></div>
+        </div>
+    </header>
+
+    <section class="hero">
+        <span class="badge">Inovação em Humanização Hospitalar</span>
+        <h1>O Treinamento de Herói que transforma a recuperação infantil</h1>
+        <p>Conectamos visitas hiper-realistas de super-heróis em hospitais a uma plataforma gamificada de pós-visita, motivando crianças a vencerem suas missões diárias de tratamento.</p>
+    </section>
+
+    <main class="main-container">
+        
+        <section class="features">
+            <div class="feature-card">
+                <h3>⚡ A Visita Épica</h3>
+                <p>Atores profissionais com trajes de alta fidelidade cinematográfica realizam uma imersão mágica no quarto do hospital.</p>
+            </div>
+            <div class="feature-card">
+                <h3>📱 Portal de Missões</h3>
+                <p>Após a visita, a criança ganha acesso a um web-app onde o herói envia vídeos com missões diárias como engajar com o tratamento.</p>
+            </div>
+            <div class="feature-card">
+                <h3>🛡️ Rigor Sanitário</h3>
+                <p>Protocolos rígidos de biossegurança com trajes 100% higienizáveis adequados para o ambiente crítico de saúde.</p>
+            </div>
+        </section>
+
+        <section class="booking-section">
+            
+            <!-- Aba de sucesso integrada (escondida por padrão) -->
+            <div class="success-overlay" id="successOverlay">
+                <div class="success-box">
+                    <div class="success-icon">✅</div>
+                    <h3>Agendamento feito com sucesso!</h3>
+                    <p>Nossa equipe de heróis recebeu o seu pedido. Entraremos em contato com o hospital nas próximas horas para validar a visita, Até logo herói.</p>
+                    <button class="btn-close" onclick="closeSuccess()">Fechar</button>
+                </div>
+            </div>
+
+            <h2>Agende uma Visita e Inicie a Missão</h2>
+            
+            <div class="booking-grid">
+                
+                <!-- Coluna 1: Calendário Interativo -->
+                <div>
+                    <label>1. Selecione uma data disponível</label>
+                    <div class="calendar-container">
+                        <div class="calendar-header">
+                            <span id="monthYear">Julho 2026</span>
+                        </div>
+                        <div class="calendar-days">
+                            <div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div>
+                        </div>
+                        <div class="calendar-grid" id="calendarGrid">
+                            <!-- Dias gerados via JavaScript -->
+                        </div>
+                    </div>
+                    <div style="margin-top: 1rem; font-size: 0.85rem; color: var(--text-muted);" id="selectedDateText">
+                        Nenhuma data selecionada.
+                    </div>
+                </div>
+
+                <!-- Coluna 2: Formulário e Planos -->
+                <form id="bookingForm" onsubmit="handleFormSubmit(event)">
+                    <div class="form-group">
+                        <label for="hospital">2. Hospital / Instituição</label>
+                        <input type="text" id="hospital" placeholder="Ex: Hospital Infantil Central" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="time">3. Horário Pretendido</label>
+                        <input type="time" id="time" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>4. Selecione o Plano de Experiência</label>
+                        <div class="plans-container">
+                            
+                            <label class="plan-option">
+                                <input type="radio" name="plan" value="basico" checked>
+                                <div class="plan-details">
+                                    <div class="plan-name">Plano Básico <span>Cortesia Social</span></div>
+                                    <div class="plan-desc">Visita de 1 Herói + Acesso de 7 dias ao Portal de Missões básico.</div>
+                                </div>
+                            </label>
+
+                            <label class="plan-option">
+                                <input type="radio" name="plan" value="avancado">
+                                <div class="plan-details">
+                                    <div class="plan-name">Plano Avançado <span>R$ 450</span></div>
+                                    <div class="plan-desc">Visita de até 2 Heróis + 30 dias de Missões customizadas pelos médicos/pais.</div>
+                                </div>
+                            </label>
+
+                            <label class="plan-option">
+                                <input type="radio" name="plan" value="premium">
+                                <div class="plan-details">
+                                    <div class="plan-name">Plano Premium <span>R$ 890</span></div>
+                                    <div class="plan-desc">3 Heróis + Efeitos especiais + Acompanhamento gamificado por 90 dias com relatórios de adesão.</div>
+                                </div>
+                            </label>
+
+                        </div>
+                    </div>
+
+                    <input type="hidden" id="selectedDateInput" required>
+                    <button type="submit" class="btn-submit">Solicitar Agendamento da Missão</button>
+                </form>
+
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>&copy; 2026 	Kid Hero - Projeto de Startup .</p>
+    </footer>
+
+    <script>
+        const grid = document.getElementById('calendarGrid');
+        const dateText = document.getElementById('selectedDateText');
+        const dateInput = document.getElementById('selectedDateInput');
+        const successOverlay = document.getElementById('successOverlay');
+        
+        // Configuração inicial do calendário fictício
+        const startingDay = 3; 
+        const daysInMonth = 31;
+
+        for(let i = 0; i < startingDay; i++) {
+            const cell = document.createElement('div');
+            cell.className = 'calendar-cell empty';
+            grid.appendChild(cell);
+        }
+
+        for(let day = 1; day <= daysInMonth; day++) {
+            const cell = document.createElement('div');
+            cell.className = 'calendar-cell';
+            cell.textContent = day;
+            
+            cell.addEventListener('click', () => {
+                document.querySelectorAll('.calendar-cell').forEach(c => c.classList.remove('selected'));
+                cell.classList.add('selected');
+                dateText.textContent = `Data selecionada: ${day} de Julho de 2026`;
+                dateInput.value = `2026-07-${day.toString().padStart(2, '0')}`;
+            });
+
+            grid.appendChild(cell);
+        }
+
+        // Nova Função que abre a aba de confirmação customizada
+        function handleFormSubmit(event) {
+            event.preventDefault();
+            
+            if(!dateInput.value) {
+                alert("Por favor, escolha uma data disponível no calendário.");
+                return;
+            }
+
+            // Ativa o display flex da aba de sucesso
+            successOverlay.style.display = 'flex';
+        }
+
+        // Função para fechar a aba e resetar a página limpa
+        function closeSuccess() {
+            successOverlay.style.display = 'none';
+            document.getElementById('bookingForm').reset();
+            document.querySelectorAll('.calendar-cell').forEach(c => c.classList.remove('selected'));
+            dateText.textContent = "Nenhuma data selecionada.";
+            dateInput.value = "";
+        }
+    </script>
+</body>
+</html>
